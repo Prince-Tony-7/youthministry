@@ -13,7 +13,7 @@ button.full{width:100%;background:var(--c);color:#fff;margin-top:14px}button:dis
 .done .t{text-decoration:line-through;color:var(--soft)}.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pick button{padding:0 4px}.pick button[aria-pressed=true]{background:var(--c);color:#fff}
 label{display:block;font-size:14px;font-weight:600;margin-top:14px}textarea,input{font:inherit;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid #bcc4d1;border-radius:10px;background:#fff;color:var(--text)}textarea{min-height:76px;resize:vertical}input.n{width:120px;display:block}
 .two{display:flex;gap:16px}.verse{margin:0;font-size:17px}.msg{padding:12px 0 0;font-size:14px}.ok{color:var(--form);font-weight:600;flex:none}
-</style></head><body><header><div><h1 id="hi">Loading</h1><p id="sum">One moment.</p></div></header><nav id="nav" hidden><div></div></nav><main id="app" aria-live="polite"></main>
+</style></head><body><header><div><h1 id="hi">Getting your week</h1><p id="sum">This takes a few seconds the first time.</p></div></header><nav id="nav" hidden><div></div></nav><main id="app" aria-live="polite"></main>
 <script>
 // This page holds no names or data. Everything comes from the tracker, and only for a valid personal link.
 var API='https://script.google.com/macros/s/AKfycbxaAppaxCVBcNDC_g7JzvXyUva4aObIHU1CjQk_CbSTNBcjMgf_nHSvjuPe25Zb-DUI/exec';
@@ -25,7 +25,7 @@ var ME='',KEY=findKey(),app=document.getElementById('app');
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;for(var i=3;i<arguments.length;i++)if(arguments[i])e.appendChild(arguments[i]);return e}
 var page=app;function sect(title,colour){var s=el('section');s.style.setProperty('--c','var(--'+colour+')');s.appendChild(el('h2','',title));page.appendChild(s);return s}
 var TABS=['My week','Team','Calendar','Prayer'],pages={};
-function open(n){TABS.forEach(function(t,i){pages[t].hidden=t!==n;var b=document.getElementById('nav').firstChild.children[i];if(t===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0)}
+var now='My week';function open(n){now=n;TABS.forEach(function(t,i){pages[t].hidden=t!==n;var b=document.getElementById('nav').firstChild.children[i];if(t===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0)}
 function choose(box,label,list,value,blank){var l=el('label','',label),s=document.createElement('select');if(blank!==undefined)s.appendChild(el('option','',blank)).value='';list.forEach(function(x){var pair=typeof x!=='string',o=el('option','',pair?x[1]:x);o.value=pair?x[0]:x;s.appendChild(o)});s.value=value||'';l.appendChild(s);box.appendChild(l);return s}
 function adder(sec,title,build,job,done){var b=el('button','add','+ '+title),c=el('div','card');c.hidden=true;var get=build(c),save=el('button','full','Save');c.appendChild(save);sec.appendChild(b);sec.appendChild(c);b.onclick=function(){c.hidden=false;b.hidden=true;var f=c.querySelector('textarea,input');if(f)f.focus()};save.onclick=function(){var j=get();j.type=job;send(j,save,function(){c.innerHTML='';c.appendChild(el('p','ok',done))},c)}}
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -36,7 +36,7 @@ function prayer(i){var c=el('div','card',null,el('div','t',i.text)),who=el('div'
  a.onclick=function(){row.hidden=true;var h=field(c,'What happened? (you can leave this empty)',''),s=el('button','full','Mark as answered'),x=el('button','add','Cancel');x.style.marginTop='8px';c.appendChild(s);c.appendChild(x);x.onclick=function(){h.parentNode.remove();s.remove();x.remove();row.hidden=false};s.onclick=function(){send({type:'answered',row:i.row,text:i.text,how:h.value},s,function(){c.innerHTML='';c.appendChild(el('div','t',i.text));c.appendChild(el('p','ok','Thanks be to God.'))},c)}};return c}
 function send(job,btn,ok,box){var was=btn.textContent;btn.disabled=true;btn.textContent='Saving';var old=box.querySelector('.msg');if(old)old.remove();
  function fail(m){btn.disabled=false;btn.textContent=was;box.appendChild(el('p','msg late',m))}
- call('pageSave',[KEY,job],function(r){if(!r||!r.ok)return fail((r&&r.message)||'That did not save. Please try again.');btn.disabled=false;btn.textContent=was;ok(r)},function(){fail('That did not save. Check your connection and try again.')})}
+ call('pageSave',[KEY,job],function(r){if(!r||!r.ok)return fail((r&&r.message)||'That did not save. Please try again.');btn.disabled=false;btn.textContent=was;ok(r);later()},function(){fail('That did not save. Check your connection and try again.')})}
 function field(box,label,value,kind){var l=el('label','',label),i=document.createElement(kind==='n'?'input':'textarea');if(kind==='n'){i.className='n';i.type='number';i.min=0;i.max=9999;i.inputMode='numeric'}else i.maxLength=1000;i.value=value;l.appendChild(i);box.appendChild(l);return i}
 function action(a){var c=el('div','card'),t=el('div','',null,el('div','t',a.text),el('div','s'+(a.late?' late':''),[a.dueText,a.linked].filter(Boolean).join(' · '))),b=el('button','','Done'),done=false;b.setAttribute('aria-label','Done: '+a.text);c.appendChild(el('div','row',null,t,b));
  b.onclick=function(){send({type:done?'undo':'done',row:a.row,text:a.text},b,function(){done=!done;c.classList.toggle('done',done);b.textContent=done?'Undo':'Done';b.setAttribute('aria-label',(done?'Undo: ':'Done: ')+a.text)},c)};return c}
@@ -53,7 +53,16 @@ function group(g){var c=el('div','card',null,el('div','t',g.name),el('div','s',g
  b.onclick=function(){send({type:'group',row:g.row,text:g.name,health:h,attending:n1.value,newcomers:n2.value,well:w.value,need:n.value,pray:p.value},b,function(){c.appendChild(el('p','msg ok','Saved. Thank you.'))},c)};return c}
 function event(e){var c=el('div','card',null,el('div','t',e.name),el('div','s',e.when)),f={};e.fields.forEach(function(x){f[x.key]=field(c,x.label,x.value,x.kind)});var b=el('button','full','Save');c.appendChild(b);b.onclick=function(){var v={};Object.keys(f).forEach(function(k){v[k]=f[k].value});send({type:'event',row:e.row,text:e.name,values:v},b,function(){c.appendChild(el('p','msg ok','Saved. Thank you.'))},c)};return c}
 function empty(t){return el('div','card s',t)}
-function show(d){if(!d||!d.ok){document.getElementById('hi').textContent='This link does not work';document.getElementById('sum').textContent=(d&&d.message)||'Ask for a new one.';return}
+// The last view is kept on this phone, shown at once, then replaced if anything changed.
+var touched=false,shown='',timer=null;app.addEventListener('click',function(){touched=true});app.addEventListener('input',function(){touched=true});
+function kept(){try{var x=JSON.parse(localStorage.getItem('jyym-page')||'null');return x&&x.k===KEY&&Date.now()-x.at<12096e5?x.d:null}catch(e){return null}}
+function keep(d){try{if(d&&d.ok)localStorage.setItem('jyym-page',JSON.stringify({k:KEY,at:Date.now(),d:d}));else localStorage.removeItem('jyym-page')}catch(e){}}
+function paint(d){var y=window.scrollY;app.innerHTML='';document.getElementById('nav').firstChild.innerHTML='';document.getElementById('nav').hidden=true;page=app;shown=JSON.stringify(d);show(d);window.scrollTo(0,y)}
+function fresh(d){keep(d);if(!d||!d.ok||!shown||(!touched&&JSON.stringify(d)!==shown))paint(d);else note('')}
+function note(t){var n=document.getElementById('note');if(!n){n=el('p');n.id='note';document.getElementById('sum').parentNode.appendChild(n)}n.textContent=t}
+function later(){clearTimeout(timer);timer=setTimeout(function(){call('pageData',[KEY],keep,function(){})},1500)}
+function show(d){if(!d||!d.ok){document.getElementById('hi').textContent='This link does not work';document.getElementById('sum').textContent=(d&&d.message)||'Ask for a new one.';note('');return}
+ note('');
  document.getElementById('hi').textContent='Hi '+d.name;var n=d.actions.length+d.groups.filter(function(g){return !g.health}).length+d.people.filter(function(p){return p.due}).length+d.events.length;document.getElementById('sum').textContent=n?n+(n===1?' thing':' things')+' to look at':'Nothing is waiting for you.';
  ME=d.name;TABS.forEach(function(t){pages[t]=el('div');app.appendChild(pages[t]);var b=el('button','',t);b.onclick=function(){open(t)};document.getElementById('nav').firstChild.appendChild(b)});document.getElementById('nav').hidden=false;page=pages['My week'];
  var s;if(d.pray){s=sect('Pray for','fou');var c=el('div','card');if(d.pray.person)c.appendChild(el('div','',null,el('span','t',d.pray.person),el('span','s',d.pray.personGroup?'  '+d.pray.personGroup:'')));if(d.pray.group)c.appendChild(el('div','',null,el('span','t',d.pray.group),el('span','s','  prayer group')));if(d.pray.intention)c.appendChild(el('div','',d.pray.intention));s.appendChild(c)}
@@ -74,6 +83,7 @@ function show(d){if(!d||!d.ok){document.getElementById('hi').textContent='This l
  page=pages.Calendar;s=sect('Coming up','ink');var mth='';d.calendar.forEach(function(e){var k=MONTHS[+e.start.slice(5,7)-1]+' '+e.start.slice(0,4);if(k!==mth){s.appendChild(el('h3','',k));mth=k}s.appendChild(el('div','card',null,el('div','t',e.name),el('div','',e.when),el('div','s',[e.where||'Place to be confirmed',e.lead?'Lead: '+e.lead:'No lead yet',e.status==='Confirmed'?'':e.status].filter(Boolean).join(' · ')),e.mine?el('div','ok','You are leading this'):null))});if(!d.calendar.length)s.appendChild(empty('Nothing planned yet.'));
  page=pages.Prayer;s=sect('We are praying for','fou');adder(s,'Add an intention',function(c){var w=field(c,'What should we pray for?','');c.appendChild(el('div','s','The whole team sees this, so leave out private details about anyone.'));return function(){return{what:w.value}}},'addPrayer','Added. Thank you.');var gap=el('div');gap.style.height='10px';s.appendChild(gap);d.prayer.open.forEach(function(i){s.appendChild(prayer(i))});
  if(d.prayer.answered.length){s=sect('Answered','form');d.prayer.answered.forEach(function(i){s.appendChild(el('div','card',null,el('div','t',i.text),i.how?el('div','s',i.how):null))})}
- open('My week')}
-call('pageData',[KEY],show,function(){document.getElementById('hi').textContent='Could not load';document.getElementById('sum').textContent='Check your connection and open the link again.'});
+ open(now)}
+var old=kept();if(old){paint(old);note('Checking for changes');}
+call('pageData',[KEY],fresh,function(){if(shown){note('No connection. This is what was here last time.');return}document.getElementById('hi').textContent='Could not load';document.getElementById('sum').textContent='Check your connection and open the link again.'});
 </script></body></html>
