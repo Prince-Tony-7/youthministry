@@ -100,7 +100,18 @@ h2 .lc{margin-left:auto;font-size:13px;color:var(--soft);font-weight:700;backgro
 .tcf{border-color:color-mix(in srgb,var(--enc) 40%,var(--line))}.tci{padding:12px 0;border-top:1px solid var(--line);display:block}.tci:first-of-type{margin-top:10px}.tci .two{margin-top:8px}.tci .mini{margin-top:0}
 button.lgh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:0;min-height:48px;padding:10px 16px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--line) 40%,transparent)}button.lgh+button.lgh,.li+button.lgh{border-top:1px solid var(--line)}button.lgh .lgn{text-transform:none;letter-spacing:0;font-weight:600;color:var(--soft)}button.lgh svg{color:var(--soft);transition:transform .2s;flex:none}button.lgh[aria-expanded=true] svg{transform:rotate(180deg)}.li.gshut{display:none}.searching .li.gshut{display:block}.searching button.lgh svg{opacity:.3}
 .credit{text-align:center;font-size:12px;color:var(--soft);opacity:.75;margin:36px 0 0;letter-spacing:.02em}
-.vtop{margin-top:22px}.vtop .pfl{color:var(--fou)}.vtop .verse{margin:8px 0 6px;font-size:17.5px;line-height:1.45}.verse.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.vref{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vtop{margin-top:22px}
+.viswrap{margin-bottom:10px;border-radius:18px;background:linear-gradient(120deg,#0b1d47,#173a8a);color:#fff;box-shadow:0 6px 18px rgba(10,30,80,.28);overflow:hidden}
+.vis{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-areas:"l c" "t c";width:100%;padding:12px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vis:focus-visible{outline:2px solid #8fb3ff;outline-offset:-3px;border-radius:18px}
+.vl{grid-area:l;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#a9c0f5}
+.vt{grid-area:t;font-family:Georgia,"Times New Roman",serif;font-size:18.5px;line-height:1.3;margin-top:2px}
+.vch{grid-area:c;align-self:center;font-size:24px;color:#a9c0f5;transition:transform .2s}
+.vis.on .vch{transform:rotate(90deg)}
+.visx{padding:0 16px 14px}
+.vm{margin:0 0 10px;font-size:14px;line-height:1.45;color:#d7e2fb}
+.vs{display:grid;gap:1px;padding:8px 0 8px 11px;border-left:3px solid color-mix(in srgb,var(--c) 70%,#fff);margin-top:6px;font-size:13.5px;line-height:1.4;color:#e8eefc}
+.vs b{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:pre}.vtop .pfl{color:var(--fou)}.vtop .verse{margin:8px 0 6px;font-size:17.5px;line-height:1.45}.verse.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.vref{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nar{padding:12px 16px;cursor:pointer}.nar .two{margin-top:8px;align-items:center}.ld{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ld:first-of-type{margin-top:8px}.ldb{position:relative;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ldb i{position:absolute;left:0;top:0;bottom:0;background:var(--mis);border-radius:4px}.ldb b{position:absolute;left:0;top:0;bottom:0;background:var(--bad);border-radius:4px}.ldn{grid-column:2;font-size:13px}
 #bell{position:relative}#bell svg{display:block}.bc{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--head1)}
 #np{position:fixed;inset:0;z-index:60;background:rgba(5,12,30,.45);display:flex;justify-content:center;align-items:flex-start}.npb{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:0 0 24px 24px;padding:14px 16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}.npin{animation:npin .28s cubic-bezier(.2,.8,.3,1)}@keyframes npin{from{transform:translateY(-30px);opacity:0}}
@@ -474,7 +485,15 @@ function show(d){D=d;var H=document.getElementById('hi');if(!d||!d.ok){H.textCon
  LEAD=d.lead||'the co-ordinator';WEEK=d.week||[];var R=document.getElementById('ring');R.innerHTML='';delete R.dataset.ready;document.getElementById('dayx').hidden=true;DONE=0;WEEK.forEach(function(w){if(w.day===T)DONE=w.done});OPEN=d.actions.filter(function(a){return a.counts}).length;ring();
  setLeft(d.actions.length+d.groups.filter(function(g){return !g.health}).length+d.people.filter(function(p){return p.due}).length+d.events.length);
  var s;
- if(d.verse&&(d.verse.text||d.verse.ref)){var vc=el('div','card vc vtop'),vt=d.verse.text?el('p','verse clamp',d.verse.text):null;vc.style.setProperty('--c','var(--fou)');vc.appendChild(el('div','pfl','Word of God this week'));if(vt)vc.appendChild(vt);var vr=el('div','vref',null,el('span','s',d.verse.ref));vc.appendChild(vr);page.appendChild(vc);
+ var V=d.vision;if(V&&V.line){var vb=el('button','vis'),vx=el('div','visx');vb.type='button';vb.setAttribute('aria-expanded','false');
+  vb.appendChild(el('span','vl','Our vision'));vb.appendChild(el('span','vt',V.line));vb.appendChild(el('span','vch','\u203a'));
+  if(V.more)vx.appendChild(el('p','vm',V.more));
+  var SC={Encounter:'var(--enc)',Formation:'var(--form)',Mission:'var(--mis)'};
+  (V.stages||[]).forEach(function(s,i){var r=el('div','vs');r.style.setProperty('--c',SC[s.name]||'var(--fou)');r.appendChild(el('b','',(i+1)+'  '+s.name));r.appendChild(el('span','',s.text));vx.appendChild(r)});
+  if(V.base){var r2=el('div','vs');r2.style.setProperty('--c','var(--fou)');r2.appendChild(el('b','','Underneath it all'));r2.appendChild(el('span','',V.base));vx.appendChild(r2)}
+  vx.hidden=true;vb.onclick=function(){var o=vx.hidden;vx.hidden=!o;vb.setAttribute('aria-expanded',o?'true':'false');vb.classList.toggle('on',o)};
+  var vw=el('div','viswrap vtop');vw.appendChild(vb);vw.appendChild(vx);page.appendChild(vw)}
+ if(d.verse&&(d.verse.text||d.verse.ref)){var vc=el('div','card vc'+(V&&V.line?'':' vtop')),vt=d.verse.text?el('p','verse clamp',d.verse.text):null;vc.style.setProperty('--c','var(--fou)');vc.appendChild(el('div','pfl','Word of God this week'));if(vt)vc.appendChild(vt);var vr=el('div','vref',null,el('span','s',d.verse.ref));vc.appendChild(vr);page.appendChild(vc);
   if(vt)requestAnimationFrame(function(){if(vt.scrollHeight>vt.clientHeight+2){var mo=el('button','mini','Read more');mo.style.marginTop='0';vr.appendChild(mo);mo.onclick=function(){var open=vt.classList.toggle('clamp');mo.textContent=open?'Read more':'Show less'}}})}
  if(d.thanked&&d.thanked.length){s=sect('Thank you','mis');d.thanked.forEach(function(x){var h=svg(ICON.Prayer,22);s.appendChild(el('div','card thx',null,h,el('div','',null,el('div','t',x.by.join(' and ')+' said thanks'),el('div','s','for '+x.text))))})}
  s=sect('To do','enc');var ls=el('div','list');d.actions.forEach(function(a){ls.appendChild(action(a))});if(d.actions.length)s.appendChild(ls);else s.appendChild(emptyCard('Nothing on your list.'));
